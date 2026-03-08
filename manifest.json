@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "中文转英文替换",
+  "version": "1.0.0",
+  "description": "在网页中选中中文后，点击悬浮按钮即可翻译并直接替换为英文。",
+  "minimum_chrome_version": "114",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting"
+  ],
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true,
+      "js": [
+        "src/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "中文转英文替换",
+    "default_popup": "src/popup.html"
+  }
+}

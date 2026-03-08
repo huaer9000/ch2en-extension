@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中改英主理人</title>
+    <link rel="stylesheet" href="./popup.css">
+  </head>
+  <body>
+    <main class="popup">
+      <div class="header">
+        <h1 class="title">中改英主理人</h1>
+        <span class="badge">免费</span>
+      </div>
+      <p class="description">
+        选中你想替换的文字，点击翻译气泡或者按下
+        <kbd>Command</kbd><span class="kbd-hint">（Mac）</span>或
+        <kbd>Ctrl</kbd><span class="kbd-hint">（Windows）</span>键替换成英文。当免费额度受限时，可以填写你自己的邮箱，免费翻译额度 x10 倍。
+      </p>
+
+      <form id="email-form" class="form">
+        <label class="label" for="email-input">你的邮箱</label>
+        <input
+          id="email-input"
+          class="input"
+          type="email"
+          placeholder="name@example.com"
+          autocomplete="email"
+          inputmode="email"
+        >
+
+        <div class="actions">
+          <button id="save-button" class="button button-primary" type="submit">
+            保存
+          </button>
+          <button id="clear-button" class="button button-ghost" type="button">
+            清空
+          </button>
+        </div>
+      </form>
+
+      <p id="status-text" class="status" aria-live="polite"></p>
+    </main>
+
+    <script src="./popup.js"></script>
+  </body>
+</html>
