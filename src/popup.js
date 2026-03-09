@@ -5,6 +5,10 @@
 (function initPopup() {
   const EMAIL_STORAGE_KEY = 'mymemoryContactEmail';
   const EMAIL_PROMPT_REQUIRED_KEY = 'emailPromptRequired';
+  const ENABLED_STORAGE_KEY = 'extensionEnabled';
+
+  /** @type {HTMLInputElement | null} */
+  const enabledToggle = document.getElementById('enabled-toggle');
 
   /** @type {HTMLFormElement | null} */
   const form = document.getElementById('email-form');
@@ -20,6 +24,33 @@
 
   if (!form || !emailInput || !clearButton || !statusText) {
     return;
+  }
+
+  /**
+   * 读取并同步开关状态。
+   * @returns {Promise<void>}
+   */
+  async function loadEnabledState() {
+    const result = await chrome.storage.local.get(ENABLED_STORAGE_KEY);
+    const enabled = result[ENABLED_STORAGE_KEY] !== false;
+    if (enabledToggle) {
+      enabledToggle.checked = enabled;
+    }
+  }
+
+  /**
+   * 保存开关状态。
+   * @param {boolean} enabled 是否启用。
+   * @returns {Promise<void>}
+   */
+  async function saveEnabledState(enabled) {
+    await chrome.storage.local.set({ [ENABLED_STORAGE_KEY]: enabled });
+  }
+
+  if (enabledToggle) {
+    enabledToggle.addEventListener('change', () => {
+      void saveEnabledState(enabledToggle.checked);
+    });
   }
 
   /**
@@ -120,4 +151,5 @@
   });
 
   void loadSavedEmail();
+  void loadEnabledState();
 })();

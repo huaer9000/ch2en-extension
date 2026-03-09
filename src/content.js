@@ -5,10 +5,28 @@
 (function initSelectionTranslator() {
   const BUBBLE_ID = 'tab-translate-bubble';
   const BUBBLE_TEXT = '转英文';
+  const ENABLED_STORAGE_KEY = 'extensionEnabled';
 
   if (document.getElementById(BUBBLE_ID)) {
     return;
   }
+
+  /** @type {boolean} 是否启用转英文功能，默认 true */
+  let isEnabled = true;
+
+  chrome.storage.local.get(ENABLED_STORAGE_KEY, (result) => {
+    isEnabled = result[ENABLED_STORAGE_KEY] !== false;
+  });
+
+  chrome.storage.onChanged.addListener((changes, areaName) => {
+    if (areaName !== 'local' || !changes[ENABLED_STORAGE_KEY]) {
+      return;
+    }
+    isEnabled = changes[ENABLED_STORAGE_KEY].newValue !== false;
+    if (!isEnabled) {
+      hideBubble();
+    }
+  });
 
   /** @type {string} */
   let lastSelection = '';
@@ -40,29 +58,31 @@
     #${BUBBLE_ID} {
       position: fixed;
       z-index: 2147483647;
-      background: #1a1a1a;
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 20px;
+      background: #ffffff;
+      color: #0891b2;
+      padding: 6px 14px;
+      border-radius: 6px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-      border: 1px solid #333333;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+      border: 1px solid #0891b2;
       display: none;
       user-select: none;
-      transition: transform 0.1s ease, background 0.1s ease;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      transition: 0.15s ease;
+      font-family: ui-monospace, "SF Mono", monospace;
       line-height: 1.4;
       white-space: nowrap;
     }
 
     #${BUBBLE_ID}:hover {
-      transform: scale(1.05);
-      background: #333333;
+      transform: scale(1.03);
+      background: #f0fdfa;
+      box-shadow: 0 4px 16px rgba(8, 145, 178, 0.2);
     }
 
     #${BUBBLE_ID}:active {
-      transform: scale(0.95);
+      transform: scale(0.98);
     }
   `;
   document.head.appendChild(style);
@@ -190,6 +210,16 @@
    * @returns {void}
    */
   function updateSelectionState() {
+    if (!isEnabled) {
+      lastSelection = '';
+      activeElement = null;
+      inputSelectionStart = null;
+      inputSelectionEnd = null;
+      savedRange = null;
+      hideBubble();
+      return;
+    }
+
     const active = document.activeElement;
 
     if (!isEditableContext(active)) {
@@ -307,6 +337,16 @@
    * @returns {void}
    */
   function notifyTranslationError(error) {
+    const message =
+      error && typeof error === 'object' && 'message' in error
+        ? String(error.message)
+        : '';
+
+    if (message.includes('Extension context invalidated')) {
+      window.alert('扩展已更新或已重载，请刷新当前页面后再使用转英文功能。');
+      return;
+    }
+
     const errorCode =
       error && typeof error === 'object' && 'code' in error
         ? `${error.code}`
@@ -414,7 +454,7 @@
 
   document.addEventListener('keyup', (event) => {
     if (event.key === 'Meta' || event.key === 'Control') {
-      if (modifierClean) {
+      if (modifierClean && isEnabled) {
         modifierClean = false;
 
         const now = Date.now();
@@ -427,6 +467,8 @@
         if (lastSelection) {
           void translateAndReplace();
         }
+      } else {
+        modifierClean = false;
       }
       return;
     }
